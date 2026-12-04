@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Write a Review - HydroMax Shop</title>
+    <link rel="stylesheet" href="/product/retrieve/style.css"/>
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="nav-icon">💧</span>
+            <span>HydroMax Shop</span>
+        </div>
+
+        <div class="nav-links">
+            <span class="nav-welcome">
+                Welcome, <strong id="navUsername">User</strong>
+            </span>
+            <a href="/product/retrieve" class="nav-link">Back to Products</a>
+            <button class="btn-logout" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <header class="page-header">
+        <div class="page-header-inner">
+            <h1>Write a Review</h1>
+            <p>Share your experience with our products</p>
+        </div>
+    </header>
+
+    <!-- Review Form -->
+    <main class="main-content">
+        <section class="review-container">
+
+            <div class="product-info">
+                <h2 id="productName">Loading product...</h2>
+                <p>Share your thoughts and help other customers make better decisions.</p>
+            </div>
+
+            <form id="reviewForm">
+
+                <!-- Rating -->
+                <div class="form-group">
+                    <label for="rating">Your Rating</label>
+
+                    <select id="rating" name="rating" required>
+                        <option value="">Select a rating</option>
+                        <option value="5">★★★★★ - Excellent</option>
+                        <option value="4">★★★★☆ - Very Good</option>
+                        <option value="3">★★★☆☆ - Average</option>
+                        <option value="2">★★☆☆☆ - Poor</option>
+                        <option value="1">★☆☆☆☆ - Very Poor</option>
+                    </select>
+                </div>
+
+                <!-- Review Text -->
+                <div class="form-group">
+                    <label for="reviewText">Your Review</label>
+
+                    <textarea
+                        id="reviewText"
+                        name="reviewText"
+                        rows="6"
+                        placeholder="Tell us about your experience with this product..."
+                        required
+                    ></textarea>
+                </div>
+
+                <!-- Feedback Message -->
+                <div id="message" class="message hidden" role="status" aria-live="polite"></div>
+
+                <!-- Form Buttons -->
+                <div class="form-actions">
+                    <a href="/product/retrieve" class="btn-cancel">Cancel</a>
+                    <button type="submit" class="btn-submit">Submit Review</button>
+                </div>
+
+            </form>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>© 2025 HydroMax Shop · ST0525 Database Systems CA1</p>
+    </footer>
+
+    <script src="/review/create/script.js"></script>
+</body>
+</html>
