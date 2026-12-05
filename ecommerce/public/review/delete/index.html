@@ -1,0 +1,84 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delete Review – HydroMax Shop</title>
+    <link rel="stylesheet" href="/product/retrieve/style.css">
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="nav-icon">💧</span>
+            <span>HydroMax Shop</span>
+        </div>
+
+        <div class="nav-links">
+            <span class="nav-welcome">
+                Welcome, <strong id="navUsername">User</strong>
+            </span>
+
+            <a href="/product/retrieve" class="nav-link">Products</a>
+            <a href="/review/retrieve/all" class="nav-link">My Reviews</a>
+
+            <button class="btn-logout" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="page-header-inner">
+            <h1>Delete Review</h1>
+            <p>Remove a review you have previously submitted</p>
+        </div>
+    </div>
+
+    <!-- Delete Review Content -->
+    <main class="main-content">
+        <section class="review-container">
+
+            <div class="product-info">
+                <h2 id="productName">Loading product...</h2>
+                <p>Review details are shown below before deletion.</p>
+            </div>
+
+            <div class="form-group">
+                <label>Your Rating</label>
+                <div id="rating"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Your Review</label>
+                <div id="reviewText"></div>
+            </div>
+
+            <div id="warningMessage" class="message error">
+                ⚠️ Deleting this review will also permanently delete all comments and replies associated with it.
+            </div>
+
+            <div id="message" class="message hidden" role="status" aria-live="polite"></div>
+
+            <div class="form-actions">
+                <a href="/review/retrieve/all" class="btn-cancel">
+                    Cancel
+                </a>
+
+                <button type="button" id="deleteButton" class="btn-submit">
+                    Delete Review
+                </button>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>© 2025 HydroMax Shop · ST0525 Database Systems CA1</p>
+    </footer>
+
+    <script src="/review/delete/script.js"></script>
+</body>
+</html>
