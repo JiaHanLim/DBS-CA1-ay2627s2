@@ -80,14 +80,18 @@ function renderReviews(reviews) {
             <div class="product-card">
                 <div class="product-body">
 
-                    <div class="product-name">
-                        ${escapeHTML(review.productName)}
+                    <div class="review-card-header">
+                        <div class="product-name">
+                            ${escapeHTML(review.productName)}
+                        </div>
+
+                        <span class="review-date">
+                            📅 ${date}
+                        </span>
                     </div>
 
                     <div class="product-meta">
-                        <span style="color: #f5a623;">
-                            ${stars}
-                        </span>
+                        <span class="review-stars">${stars}</span>
                         <span>${review.rating}/5</span>
                     </div>
 
@@ -95,19 +99,15 @@ function renderReviews(reviews) {
                         ${escapeHTML(review.reviewText)}
                     </p>
 
-                    <div class="product-country">
-                        📅 Submitted: ${date}
-                    </div>
-
                     <div class="review-actions">
                         <button
-                            class="btn-review"
+                            class="btn-edit"
                             onclick="editReview(${review.reviewId})">
                             ✏️ Edit
                         </button>
 
                         <button
-                            class="btn-review"
+                            class="btn-delete"
                             onclick="deleteReview(${review.reviewId})">
                             🗑️ Delete
                         </button>
@@ -142,51 +142,30 @@ function editReview(reviewId) {
 }
 
 // =============================================================
-// DELETE REVIEW
+// DELETE REVIEW - NAVIGATE TO DELETE PAGE
 // =============================================================
-async function deleteReview(reviewId) {
-    const confirmed = confirm(
-        "Are you sure you want to delete this review? All comments under this review will also be deleted."
+function deleteReview(reviewId) {
+    const review = allReviews.find(
+        item => item.reviewId === reviewId
     );
 
-    if (!confirmed) return;
-
-    const token = localStorage.getItem("token");
-
-    try {
-        const response = await fetch(
-            `/api/review/delete/${reviewId}`,
-            {
-                method: "DELETE",
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
-            }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok || !data.success) {
-            throw new Error(data.message || "Failed to delete review.");
-        }
-
-        showMessage("Review deleted successfully.", "success");
-
-        // Remove deleted review from the displayed list
-        allReviews = allReviews.filter(
-            review => review.reviewId !== reviewId
-        );
-
-        renderReviews(allReviews);
-
-    } catch (error) {
-        showMessage(error.message, "error");
+    if (!review) {
+        showMessage("Review not found.", "error");
+        return;
     }
+
+    localStorage.setItem("selectedReviewId", review.reviewId);
+    localStorage.setItem("selectedProductId", review.productId);
+    localStorage.setItem("selectedProductName", review.productName);
+    localStorage.setItem("selectedReviewRating", review.rating);
+    localStorage.setItem("selectedReviewText", review.reviewText);
+
+    window.location.href = "/review/delete";
 }
 
 // =============================================================
 // HELPER FUNCTIONS
-// =============================================================
+// ==============================   ===============================
 function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, character => ({
         "&": "&amp;",
