@@ -71,26 +71,110 @@ function renderProducts(products) {
   grid.innerHTML = products.map((p) => {
     const stockClass = p.stockQuantity === 0 ? "out" : p.stockQuantity < 20 ? "low" : "";
     const stockLabel = p.stockQuantity === 0 ? "Out of Stock" : `${p.stockQuantity} in stock`;
+
     return `
       <div class="product-card">
         <div class="product-image-wrapper">
           <div class="product-image-placeholder">🍶</div>
-          <span class="product-type-badge">${p.productType || "Bottle"}</span>
+          <span class="product-type-badge">${escapeHTML(p.productType || "Bottle")}</span>
         </div>
+
         <div class="product-body">
-          <div class="product-name">${p.name}</div>
-          <div class="product-description">${p.description || "No description available."}</div>
-          <div class="product-country">🌏 Made in ${p.country || "N/A"}</div>
+          <div class="product-name">${escapeHTML(p.name)}</div>
+          <div class="product-description">${escapeHTML(p.description || "No description available.")}</div>
+          <div class="product-country">🌏 Made in ${escapeHTML(p.country || "N/A")}</div>
+
           <div class="product-meta">
             <span class="product-price">S$${parseFloat(p.unitPrice).toFixed(2)}</span>
             <span class="product-stock ${stockClass}">${stockLabel}</span>
           </div>
+
           <button class="btn-review" onclick="goToReview(${p.id}, '${encodeURIComponent(p.name)}')">
             ✍️ Write a Review
           </button>
+
+          <div class="product-reviews" id="reviews-${p.id}">
+            <p>Loading reviews...</p>
+          </div>
         </div>
       </div>`;
   }).join("");
+
+  // Load reviews for each displayed product
+  products.forEach((product) => {
+    loadProductReviews(product.id);
+  });
+}
+
+async function loadProductReviews(productId) {
+  const token = localStorage.getItem("token");
+  const container = document.getElementById(`reviews-${productId}`);
+
+  if (!container) return;
+
+  try {
+    const response = await fetch(`/api/product/retrieve/${productId}`, {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || "Failed to load reviews.");
+    }
+
+    const reviews = data.reviews || [];
+
+    if (reviews.length === 0) {
+      container.innerHTML = `
+        <div class="review-section">
+          <h4>Customer Reviews</h4>
+          <p>No reviews yet. Be the first to review this product!</p>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = `
+      <div class="review-section">
+        <h4>Customer Reviews (${reviews.length})</h4>
+
+        ${reviews.map(review => {
+          const stars = "★".repeat(review.rating) + "☆".repeat(5 - review.rating);
+          const date = review.createdAt
+            ? new Date(review.createdAt).toLocaleDateString()
+            : "N/A";
+
+          return `
+            <div class="review-item">
+              <div class="review-heading">
+                <strong>${escapeHTML(review.memberUsername)}</strong>
+                <span>${date}</span>
+              </div>
+
+              <div class="review-rating">
+                ${stars} (${review.rating}/5)
+              </div>
+
+              <p>${escapeHTML(review.reviewText)}</p>
+
+              <div id="comments-${review.id}">
+                Loading comments...
+              </div>
+            </div>`;
+        }).join("")}
+      </div>`;
+
+    // Load comments for each review
+    reviews.forEach(review => {
+      loadComments(review.id);
+    });
+
+  } catch (error) {
+    container.innerHTML = `
+      <p>Unable to load reviews: ${escapeHTML(error.message)}</p>`;
+  }
 }
 
 function filterProducts() {
@@ -128,4 +212,14 @@ function showError(msg) {
   const el = document.getElementById("message");
   el.textContent = msg;
   el.className = "message error";
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[character]);
 }
