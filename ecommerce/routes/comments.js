@@ -10,10 +10,10 @@ router.use(verifyToken);
 // Create a comment or reply
 router.post("/create", commentController.createComment);
 
-// Retrieve comments belonging to a review
+// Retrieve comments for a review
 router.get("/retrieve/:reviewId", commentController.getComments);
 
-// Delete an existing comment
+// Delete a comment
 router.delete("/delete/:id", commentController.deleteComment);
 
 module.exports = router;
