@@ -1,4 +1,3 @@
-
 document.addEventListener("DOMContentLoaded", () => {
     const token = localStorage.getItem("token");
 
@@ -16,6 +15,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const rating = localStorage.getItem("selectedReviewRating");
     const reviewText = localStorage.getItem("selectedReviewText");
 
+    const deleteButton = document.getElementById("deleteButton");
+    const deleteModal = document.getElementById("deleteModal");
+    const cancelDeleteButton = document.getElementById("cancelDeleteButton");
+    const confirmDeleteButton = document.getElementById("confirmDeleteButton");
+
     // Check whether a review was selected
     if (!reviewId) {
         document.getElementById("productName").textContent =
@@ -26,7 +30,7 @@ document.addEventListener("DOMContentLoaded", () => {
             "error"
         );
 
-        document.getElementById("deleteButton").disabled = true;
+        deleteButton.disabled = true;
         return;
     }
 
@@ -35,16 +39,53 @@ document.addEventListener("DOMContentLoaded", () => {
         productName || "Selected Product";
 
     document.getElementById("rating").textContent =
-        "★".repeat(Number(rating)) + "☆".repeat(5 - Number(rating)) +
+        "★".repeat(Number(rating)) +
+        "☆".repeat(5 - Number(rating)) +
         ` (${rating}/5)`;
 
     document.getElementById("reviewText").textContent =
         reviewText || "No review text available.";
 
-    // Handle delete button
-    document.getElementById("deleteButton")
-        .addEventListener("click", deleteReview);
+    // Open confirmation popup
+    deleteButton.addEventListener("click", () => {
+        deleteModal.classList.remove("hidden");
+        confirmDeleteButton.focus();
+    });
+
+    // Cancel deletion
+    cancelDeleteButton.addEventListener("click", closeDeleteModal);
+
+    // Confirm deletion
+    confirmDeleteButton.addEventListener("click", deleteReview);
+
+    // Close popup when clicking outside the modal
+    deleteModal.addEventListener("click", (event) => {
+        if (event.target === deleteModal &&
+            !confirmDeleteButton.disabled) {
+            closeDeleteModal();
+        }
+    });
+
+    // Close popup using Escape key
+    document.addEventListener("keydown", (event) => {
+        if (
+            event.key === "Escape" &&
+            !deleteModal.classList.contains("hidden") &&
+            !confirmDeleteButton.disabled
+        ) {
+            closeDeleteModal();
+        }
+    });
 });
+
+// =============================================================
+// OPEN / CLOSE CONFIRMATION POPUP
+// =============================================================
+function closeDeleteModal() {
+    const deleteModal = document.getElementById("deleteModal");
+
+    deleteModal.classList.add("hidden");
+}
 
 // =============================================================
 // DELETE REVIEW AND ASSOCIATED COMMENTS
@@ -54,22 +95,22 @@ async function deleteReview() {
     const reviewId = localStorage.getItem("selectedReviewId");
 
     if (!reviewId) {
+        closeDeleteModal();
         showMessage("No review selected.", "error");
         return;
     }
 
-    const confirmed = confirm(
-        "Are you sure you want to delete this review?\n\n" +
-        "All comments and replies associated with it will also be permanently deleted."
-    );
-
-    if (!confirmed) return;
-
     const deleteButton = document.getElementById("deleteButton");
+    const confirmDeleteButton = document.getElementById("confirmDeleteButton");
+    const cancelDeleteButton = document.getElementById("cancelDeleteButton");
 
     try {
+        // Prevent repeated clicks
+        confirmDeleteButton.disabled = true;
+        cancelDeleteButton.disabled = true;
         deleteButton.disabled = true;
-        deleteButton.textContent = "Deleting...";
+
+        confirmDeleteButton.textContent = "Deleting...";
 
         const response = await fetch(
             `/api/review/delete/${reviewId}`,
@@ -86,6 +127,9 @@ async function deleteReview() {
         if (!response.ok || !data.success) {
             throw new Error(data.message || "Failed to delete review.");
         }
+
+        // Close popup and display success message
+        closeDeleteModal();
 
         showMessage(
             "Review and its associated comments were deleted successfully!",
@@ -104,9 +148,15 @@ async function deleteReview() {
         }, 1500);
 
     } catch (error) {
+        closeDeleteModal();
+
         showMessage(error.message, "error");
+
+        // Restore buttons if deletion fails
         deleteButton.disabled = false;
-        deleteButton.textContent = "Delete Review";
+        confirmDeleteButton.disabled = false;
+        cancelDeleteButton.disabled = false;
+        confirmDeleteButton.textContent = "Delete Review";
     }
 }
 

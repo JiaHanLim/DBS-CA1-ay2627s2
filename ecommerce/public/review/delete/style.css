@@ -1,0 +1,473 @@
+
+/* =========================================================
+   GLOBAL RESET
+========================================================= */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+/* =========================================================
+   BODY
+========================================================= */
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #f4f7fb;
+    color: #333;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* =========================================================
+   NAVIGATION BAR
+========================================================= */
+
+.navbar {
+    background: linear-gradient(135deg, #0f4c75, #1b6ca8);
+    color: white;
+    min-height: 60px;
+    padding: 0 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.nav-icon {
+    font-size: 1.5rem;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+}
+
+.nav-welcome {
+    font-size: 0.9rem;
+}
+
+.nav-link {
+    color: white;
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: opacity 0.2s;
+}
+
+.nav-link:hover {
+    opacity: 0.75;
+}
+
+.btn-logout {
+    background: rgba(255, 255, 255, 0.15);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: background 0.2s;
+}
+
+.btn-logout:hover {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+/* =========================================================
+   PAGE HEADER
+========================================================= */
+
+.page-header {
+    background: linear-gradient(135deg, #1b6ca8, #2c7a7b);
+    color: white;
+    padding: 35px 5%;
+}
+
+.page-header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.page-header h1 {
+    font-size: 2rem;
+    margin-bottom: 8px;
+}
+
+.page-header p {
+    font-size: 0.95rem;
+    opacity: 0.9;
+}
+
+/* =========================================================
+   MAIN CONTENT
+========================================================= */
+
+.main-content {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    flex: 1;
+}
+
+/* =========================================================
+   REVIEW CONTAINER
+========================================================= */
+
+.review-container {
+    background: white;
+    max-width: 750px;
+    margin: 0 auto;
+    padding: 35px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.07);
+}
+
+.product-info {
+    margin-bottom: 30px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid #e8edf2;
+}
+
+.product-info h2 {
+    color: #0f4c75;
+    font-size: 1.5rem;
+    margin-bottom: 10px;
+}
+
+.product-info p {
+    color: #666;
+    font-size: 0.92rem;
+    line-height: 1.6;
+}
+
+/* =========================================================
+   FORM ELEMENTS
+========================================================= */
+
+.form-group {
+    margin-bottom: 22px;
+}
+
+.form-group label {
+    display: block;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 9px;
+    font-size: 0.95rem;
+}
+
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #d5dce5;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.92rem;
+    color: #333;
+    background: #fff;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #1b6ca8;
+    box-shadow: 0 0 0 3px rgba(27, 108, 168, 0.12);
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 140px;
+    line-height: 1.6;
+}
+
+/* =========================================================
+   REVIEW DETAILS
+========================================================= */
+
+.review-rating {
+    color: #f5a623;
+    font-size: 1.4rem;
+    letter-spacing: 3px;
+    padding: 10px 0;
+}
+
+.review-text {
+    background: #f8fafc;
+    border: 1px solid #e5eaf0;
+    border-radius: 8px;
+    padding: 15px;
+    color: #444;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    min-height: 80px;
+}
+
+/* =========================================================
+   FEEDBACK MESSAGE
+========================================================= */
+
+.message {
+    padding: 12px 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.message.hidden {
+    display: none;
+}
+
+.message.success {
+    background: #e8f7ed;
+    color: #237a43;
+    border: 1px solid #b8e3c6;
+}
+
+.message.error {
+    background: #fdecec;
+    color: #b42318;
+    border: 1px solid #f5c2c0;
+}
+
+/* =========================================================
+   FORM BUTTONS
+========================================================= */
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.btn-cancel,
+.btn-submit {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    padding: 11px 22px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.2s, opacity 0.2s;
+}
+
+.btn-cancel {
+    background: #f0f2f5;
+    color: #555;
+    border: 1px solid #d9dee5;
+}
+
+.btn-submit {
+    background: linear-gradient(135deg, #b42318, #d64545);
+    color: white;
+    border: none;
+}
+
+.btn-cancel:hover,
+.btn-submit:hover {
+    transform: translateY(-2px);
+    opacity: 0.9;
+}
+
+/* =========================================================
+   DELETE CONFIRMATION MODAL
+========================================================= */
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 1000;
+}
+
+.modal-overlay.hidden {
+    display: none;
+}
+
+.modal-box {
+    background: white;
+    width: 100%;
+    max-width: 420px;
+    padding: 32px;
+    border-radius: 14px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+    text-align: center;
+    animation: modalAppear 0.2s ease-out;
+}
+
+.modal-icon {
+    font-size: 2.5rem;
+    margin-bottom: 12px;
+}
+
+.modal-box h2 {
+    color: #1a1a2e;
+    font-size: 1.4rem;
+    margin-bottom: 12px;
+}
+
+.modal-box p {
+    color: #555;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    margin-bottom: 18px;
+}
+
+.modal-warning {
+    background: #fff8e6;
+    border: 1px solid #f3dfaa;
+    color: #856404;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 0.83rem;
+    line-height: 1.5;
+    margin-bottom: 24px;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+.modal-btn-cancel,
+.modal-btn-delete {
+    flex: 1;
+    padding: 11px 16px;
+    border: none;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+}
+
+.modal-btn-cancel {
+    background: #f0f2f5;
+    color: #555;
+    border: 1px solid #ddd;
+}
+
+.modal-btn-delete {
+    background: #b42318;
+    color: white;
+}
+
+.modal-btn-cancel:hover,
+.modal-btn-delete:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+}
+
+.modal-btn-cancel:disabled,
+.modal-btn-delete:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+@keyframes modalAppear {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* =========================================================
+   FOOTER
+========================================================= */
+
+.footer {
+    background: #1a1a2e;
+    color: #ccc;
+    text-align: center;
+    padding: 20px;
+    font-size: 0.85rem;
+    margin-top: auto;
+}
+
+/* =========================================================
+   RESPONSIVE DESIGN
+========================================================= */
+
+@media (max-width: 768px) {
+    .navbar {
+        padding: 12px 5%;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .nav-links {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+    }
+
+    .page-header h1 {
+        font-size: 1.6rem;
+    }
+
+    .main-content {
+        padding: 25px 15px;
+    }
+
+    .review-container {
+        padding: 25px 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .btn-cancel,
+    .btn-submit {
+        width: 100%;
+    }
+
+    .modal-box {
+        padding: 24px 20px;
+    }
+
+    /* Preserve Cancel first, Delete Review second */
+    .modal-actions {
+        flex-direction: row;
+    }
+}
