@@ -1,110 +1,149 @@
+
 let allProducts = [];
+
+// =============================================================
+// INITIALISE PAGE
+// =============================================================
 
 document.addEventListener("DOMContentLoaded", () => {
   const username = localStorage.getItem("username") || "User";
   document.getElementById("navUsername").textContent = username;
 
   const token = localStorage.getItem("token");
+
   if (!token) {
     window.location.href = "/auth/login";
     return;
   }
+
+  // Register comment event listeners ONCE.
+  const productGrid = document.getElementById("productGrid");
+
+  productGrid.addEventListener("click", handleCommentClick);
+  productGrid.addEventListener("submit", handleCommentSubmit);
+
   loadProducts();
 });
 
-// =============================================================
-// TODO: Implement this function to create a comment
-// This function should:
-// 1. Read the review ID and comment text from the form
-// 2. Send a POST request to /api/comment/create
-// 3. Display a success or error message
-// =============================================================
-function createComment(reviewId) {
-  // TODO: Students to implement this function
-}
 
 // =============================================================
-// TODO: Implement this function to delete a comment
-// This function should:
-// 1. Read the comment ID from the form
-// 2. Send a DELETE request to /api/comment/delete
-// 3. Display a success or error message
+// LOAD PRODUCTS
 // =============================================================
-function deleteComment(commentId) {
-  // TODO: Students to implement this function
-}
 
 async function loadProducts() {
   const token = localStorage.getItem("token");
+
   try {
-    const res = await fetch("/api/product/retrieve/all", {
-      headers: { Authorization: `Bearer ${token}` },
+    const response = await fetch("/api/product/retrieve/all", {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
     });
-    const data = await res.json();
-    if (data.success) {
-      allProducts = data.products;
-      renderProducts(allProducts);
-    } else {
-      showError(data.message);
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || "Failed to load products.");
     }
-  } catch (err) {
-    showError("Failed to load products. Please try again.");
+
+    allProducts = data.products;
+    renderProducts(allProducts);
+
+  } catch (error) {
+    showError(error.message);
   }
 }
+
+
+// =============================================================
+// DISPLAY PRODUCTS
+// =============================================================
 
 function renderProducts(products) {
   const grid = document.getElementById("productGrid");
   const countEl = document.getElementById("productCount");
 
-  countEl.textContent = `Showing ${products.length} product${products.length !== 1 ? "s" : ""}`;
+  countEl.textContent =
+    `Showing ${products.length} product${products.length !== 1 ? "s" : ""}`;
 
   if (products.length === 0) {
     grid.innerHTML = `
-      <div class="no-results">
-        <div class="no-results-icon">🔍</div>
-        <h3>No products found</h3>
-        <p>Try adjusting your search or filter.</p>
-      </div>`;
+            <div class="no-results">
+                <div class="no-results-icon">🔍</div>
+                <h3>No products found</h3>
+                <p>Try adjusting your search or filter.</p>
+            </div>`;
     return;
   }
 
-  grid.innerHTML = products.map((p) => {
-    const stockClass = p.stockQuantity === 0 ? "out" : p.stockQuantity < 20 ? "low" : "";
-    const stockLabel = p.stockQuantity === 0 ? "Out of Stock" : `${p.stockQuantity} in stock`;
+  grid.innerHTML = products.map(product => {
+    const stockClass =
+      product.stockQuantity === 0
+        ? "out"
+        : product.stockQuantity < 20
+          ? "low"
+          : "";
+
+    const stockLabel =
+      product.stockQuantity === 0
+        ? "Out of Stock"
+        : `${product.stockQuantity} in stock`;
 
     return `
-      <div class="product-card">
-        <div class="product-image-wrapper">
-          <div class="product-image-placeholder">🍶</div>
-          <span class="product-type-badge">${escapeHTML(p.productType || "Bottle")}</span>
-        </div>
+            <div class="product-card">
+                <div class="product-image-wrapper">
+                    <div class="product-image-placeholder">🍶</div>
+                    <span class="product-type-badge">
+                        ${escapeHTML(product.productType || "Bottle")}
+                    </span>
+                </div>
 
-        <div class="product-body">
-          <div class="product-name">${escapeHTML(p.name)}</div>
-          <div class="product-description">${escapeHTML(p.description || "No description available.")}</div>
-          <div class="product-country">🌏 Made in ${escapeHTML(p.country || "N/A")}</div>
+                <div class="product-body">
+                    <div class="product-name">
+                        ${escapeHTML(product.name)}
+                    </div>
 
-          <div class="product-meta">
-            <span class="product-price">S$${parseFloat(p.unitPrice).toFixed(2)}</span>
-            <span class="product-stock ${stockClass}">${stockLabel}</span>
-          </div>
+                    <div class="product-description">
+                        ${escapeHTML(product.description || "No description available.")}
+                    </div>
 
-          <button class="btn-review" onclick="goToReview(${p.id}, '${encodeURIComponent(p.name)}')">
-            ✍️ Write a Review
-          </button>
+                    <div class="product-country">
+                        🌏 Made in ${escapeHTML(product.country || "N/A")}
+                    </div>
 
-          <div class="product-reviews" id="reviews-${p.id}">
-            <p>Loading reviews...</p>
-          </div>
-        </div>
-      </div>`;
+                    <div class="product-meta">
+                        <span class="product-price">
+                            S$${parseFloat(product.unitPrice).toFixed(2)}
+                        </span>
+
+                        <span class="product-stock ${stockClass}">
+                            ${stockLabel}
+                        </span>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="btn-review"
+                        onclick="goToReview(${product.id}, '${encodeURIComponent(product.name)}')">
+                        ✍️ Write a Review
+                    </button>
+
+                    <div class="product-reviews" id="reviews-${product.id}">
+                        <p>Loading reviews...</p>
+                    </div>
+                </div>
+            </div>`;
   }).join("");
 
-  // Load reviews for each displayed product
-  products.forEach((product) => {
+  products.forEach(product => {
     loadProductReviews(product.id);
   });
 }
+
+
+// =============================================================
+// LOAD PRODUCT REVIEWS
+// =============================================================
 
 async function loadProductReviews(productId) {
   const token = localStorage.getItem("token");
@@ -113,11 +152,14 @@ async function loadProductReviews(productId) {
   if (!container) return;
 
   try {
-    const response = await fetch(`/api/product/retrieve/${productId}`, {
-      headers: {
-        Authorization: `Bearer ${token}`
+    const response = await fetch(
+      `/api/product/retrieve/${productId}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
       }
-    });
+    );
 
     const data = await response.json();
 
@@ -129,53 +171,60 @@ async function loadProductReviews(productId) {
 
     if (reviews.length === 0) {
       container.innerHTML = `
-        <div class="review-section">
-          <h4>Customer Reviews</h4>
-          <p>No reviews yet. Be the first to review this product!</p>
-        </div>`;
+                <div class="review-section">
+                    <h4>Customer Reviews</h4>
+                    <p>No reviews yet. Be the first to review this product!</p>
+                </div>`;
       return;
     }
 
     container.innerHTML = `
-      <div class="review-section">
-        <h4>Customer Reviews (${reviews.length})</h4>
+            <div class="review-section">
+                <h4>Customer Reviews (${reviews.length})</h4>
 
-        ${reviews.map(review => {
-          const stars = "★".repeat(review.rating) + "☆".repeat(5 - review.rating);
-          const date = review.createdAt
-            ? new Date(review.createdAt).toLocaleDateString()
-            : "N/A";
+                ${reviews.map(review => {
+      const stars =
+        "★".repeat(review.rating) +
+        "☆".repeat(5 - review.rating);
 
-          return `
-            <div class="review-item">
-              <div class="review-heading">
-                <strong>${escapeHTML(review.memberUsername)}</strong>
-                <span>${date}</span>
-              </div>
+      const date = review.createdAt
+        ? new Date(review.createdAt).toLocaleDateString()
+        : "N/A";
 
-              <div class="review-rating">
-                ${stars} (${review.rating}/5)
-              </div>
+      return `
+                        <div class="review-item">
+                            <div class="review-heading">
+                                <strong>${escapeHTML(review.memberUsername)}</strong>
+                                <span>${date}</span>
+                            </div>
 
-              <p>${escapeHTML(review.reviewText)}</p>
+                            <div class="review-rating">
+                                ${stars} (${review.rating}/5)
+                            </div>
 
-              <div id="comments-${review.id}">
-                Loading comments...
-              </div>
+                            <p>${escapeHTML(review.reviewText)}</p>
+
+                            <div id="comments-${review.id}">
+                                <p>Loading comments...</p>
+                            </div>
+                        </div>`;
+    }).join("")}
             </div>`;
-        }).join("")}
-      </div>`;
 
-    // Load comments for each review
     reviews.forEach(review => {
       loadComments(review.id);
     });
 
   } catch (error) {
     container.innerHTML = `
-      <p>Unable to load reviews: ${escapeHTML(error.message)}</p>`;
+            <p>Unable to load reviews: ${escapeHTML(error.message)}</p>`;
   }
 }
+
+
+// =============================================================
+// LOAD COMMENTS
+// =============================================================
 
 async function loadComments(reviewId) {
   const token = localStorage.getItem("token");
@@ -201,16 +250,7 @@ async function loadComments(reviewId) {
 
     const comments = data.comments || [];
 
-    if (comments.length === 0) {
-      container.innerHTML = `
-        <div class="comments-section">
-          <h5>Comments (0)</h5>
-          <p>No comments yet. Be the first to comment!</p>
-        </div>`;
-      return;
-    }
-
-    // Build a comment hierarchy
+    // Build comment hierarchy.
     const commentMap = {};
 
     comments.forEach(comment => {
@@ -223,74 +263,353 @@ async function loadComments(reviewId) {
     const rootComments = [];
 
     comments.forEach(comment => {
-      if (comment.parentCommentId === null) {
-        rootComments.push(commentMap[comment.commentId]);
+      const current = commentMap[comment.commentId];
+
+      if (
+        comment.parentCommentId === null ||
+        comment.parentCommentId === undefined
+      ) {
+        rootComments.push(current);
       } else if (commentMap[comment.parentCommentId]) {
-        commentMap[comment.parentCommentId].replies.push(
-          commentMap[comment.commentId]
-        );
+        commentMap[comment.parentCommentId].replies.push(current);
       }
     });
 
-    // Display comments recursively
-    function renderComment(comment) {
-      const date = comment.createdAt
-        ? new Date(comment.createdAt).toLocaleDateString()
-        : "N/A";
-
-      return `
-        <div class="comment-item">
-          <div class="comment-heading">
-            <strong>${escapeHTML(comment.username)}</strong>
-            <span>${date}</span>
-          </div>
-
-          <p>${escapeHTML(comment.commentText)}</p>
-
-          <div class="comment-replies">
-            ${comment.replies.map(reply => renderComment(reply)).join("")}
-          </div>
-        </div>`;
-    }
-
     container.innerHTML = `
-      <div class="comments-section">
-        <h5>Comments (${comments.length})</h5>
+            <div class="comments-section">
 
-        <div class="comment-list">
-          ${rootComments.map(comment => renderComment(comment)).join("")}
-        </div>
-      </div>`;
+                <h5>Comments (${comments.length})</h5>
+
+                <div class="comment-list">
+                    ${rootComments.length > 0
+        ? rootComments.map(comment => renderComment(comment)).join("")
+        : `<p>No comments yet. Be the first to comment!</p>`
+      }
+                </div>
+
+                ${renderCommentForm(reviewId)}
+
+            </div>`;
 
   } catch (error) {
     container.innerHTML = `
-      <p>Unable to load comments: ${escapeHTML(error.message)}</p>`;
+            <p>Unable to load comments: ${escapeHTML(error.message)}</p>`;
   }
 }
+
+
+// =============================================================
+// RENDER INDIVIDUAL COMMENT AND REPLIES
+// =============================================================
+
+function renderComment(comment) {
+  const currentMemberId = getCurrentMemberId();
+
+  const commentDate = comment.createdAt || comment.created_at;
+
+  const date = commentDate && !isNaN(Date.parse(commentDate))
+    ? new Date(commentDate).toLocaleDateString()
+    : "N/A";
+
+  const isOwner =
+    currentMemberId !== null &&
+    Number(comment.memberId) === currentMemberId;
+
+  return `
+        <div class="comment-item">
+
+            <div class="comment-heading">
+                <strong>${escapeHTML(comment.username)}</strong>
+                <span>${date}</span>
+            </div>
+
+            <p>${escapeHTML(comment.commentText)}</p>
+
+            <div class="comment-actions">
+
+                <button
+                    type="button"
+                    class="btn-review"
+                    data-action="reply"
+                    data-comment-id="${comment.commentId}"
+                    data-review-id="${comment.reviewId || ""}">
+                    ↩️ Reply
+                </button>
+
+                ${isOwner
+      ? `
+                            <button
+                                type="button"
+                                class="btn-review"
+                                data-action="delete"
+                                data-comment-id="${comment.commentId}"
+                                data-review-id="${comment.reviewId || ""}">
+                                🗑️ Delete
+                            </button>
+                        `
+      : ""
+    }
+
+            </div>
+
+            <div
+                class="reply-form-container"
+                id="reply-form-${comment.commentId}"
+                hidden>
+            </div>
+
+            <div class="comment-replies">
+                ${comment.replies.map(reply => renderComment(reply)).join("")}
+            </div>
+
+        </div>`;
+}
+
+
+// =============================================================
+// COMMENT FORM
+// =============================================================
+
+function renderCommentForm(reviewId, parentCommentId = null) {
+  return `
+        <form
+            class="add-comment comment-form"
+            data-review-id="${reviewId}"
+            data-parent-comment-id="${parentCommentId ?? ""}">
+
+            <textarea
+                name="commentText"
+                placeholder="${parentCommentId === null
+      ? "Write a comment..."
+      : "Write a reply..."
+    }"
+                rows="3"
+                required
+                maxlength="2000"></textarea>
+
+            <button type="submit" class="btn-review">
+                ${parentCommentId === null ? "Post Comment" : "Post Reply"}
+            </button>
+
+            <p class="comment-message" aria-live="polite"></p>
+
+        </form>`;
+}
+
+
+// =============================================================
+// HANDLE REPLY BUTTON
+// =============================================================
+
+function handleCommentClick(event) {
+  const button = event.target.closest("[data-action]");
+
+  if (!button) return;
+
+  const action = button.dataset.action;
+  const commentId = Number(button.dataset.commentId);
+
+  if (action === "reply") {
+    const container = document.getElementById(`reply-form-${commentId}`);
+
+    if (!container) return;
+
+    container.hidden = !container.hidden;
+
+    if (!container.hidden && !container.innerHTML.trim()) {
+      const commentItem = button.closest(".comment-item");
+      const reviewContainer = commentItem.closest("[id^='comments-']");
+      const reviewId = Number(reviewContainer.id.replace("comments-", ""));
+
+      container.innerHTML = renderCommentForm(reviewId, commentId);
+    }
+  }
+
+  if (action === "delete") {
+    const reviewContainer = button.closest("[id^='comments-']");
+    const reviewId = Number(reviewContainer.id.replace("comments-", ""));
+
+    deleteComment(commentId, reviewId);
+  }
+}
+
+
+// =============================================================
+// HANDLE COMMENT FORM SUBMISSION
+// =============================================================
+
+async function handleCommentSubmit(event) {
+  const form = event.target.closest(".comment-form");
+
+  if (!form) return;
+
+  event.preventDefault();
+
+  const reviewId = Number(form.dataset.reviewId);
+  const parentValue = form.dataset.parentCommentId;
+
+  const parentCommentId = parentValue
+    ? Number(parentValue)
+    : null;
+
+  const input = form.querySelector("textarea");
+  const button = form.querySelector("button");
+  const message = form.querySelector(".comment-message");
+
+  const commentText = input.value.trim();
+
+  if (!commentText) {
+    message.textContent = "Please enter a comment.";
+    message.style.color = "red";
+    return;
+  }
+
+  const token = localStorage.getItem("token");
+
+  try {
+    button.disabled = true;
+    button.textContent = "Posting...";
+
+    message.textContent = "";
+
+    const response = await fetch("/api/comment/create", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`
+      },
+      body: JSON.stringify({
+        reviewId,
+        commentText,
+        parentCommentId
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || "Failed to post comment.");
+    }
+
+    await loadComments(reviewId);
+
+  } catch (error) {
+    message.textContent = error.message;
+    message.style.color = "red";
+
+    button.disabled = false;
+    button.textContent =
+      parentCommentId === null ? "Post Comment" : "Post Reply";
+  }
+}
+
+
+// =============================================================
+// DELETE COMMENT
+// =============================================================
+
+async function deleteComment(commentId, reviewId) {
+  const confirmed = confirm(
+    "Are you sure you want to delete this comment? Any replies under it will also be deleted."
+  );
+
+  if (!confirmed) return;
+
+  const token = localStorage.getItem("token");
+
+  try {
+    const response = await fetch(
+      `/api/comment/delete/${commentId}`,
+      {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || "Failed to delete comment.");
+    }
+
+    await loadComments(reviewId);
+
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+
+// =============================================================
+// GET CURRENT MEMBER ID FROM JWT
+// =============================================================
+
+function getCurrentMemberId() {
+  try {
+    const token = localStorage.getItem("token");
+
+    if (!token) return null;
+
+    const payload = token.split(".")[1];
+    const decoded = JSON.parse(
+      atob(payload.replace(/-/g, "+").replace(/_/g, "/"))
+    );
+
+    return Number(decoded.id);
+
+  } catch (error) {
+    console.error("Unable to read member ID from token:", error);
+    return null;
+  }
+}
+
+
+// =============================================================
+// PRODUCT SEARCH, FILTER AND SORT
+// =============================================================
 
 function filterProducts() {
   const search = document.getElementById("searchInput").value.toLowerCase();
   const category = document.getElementById("categoryFilter").value;
   const sort = document.getElementById("sortFilter").value;
 
-  let filtered = allProducts.filter((p) => {
+  let filtered = allProducts.filter(product => {
     const matchSearch =
-      p.name.toLowerCase().includes(search) ||
-      (p.description && p.description.toLowerCase().includes(search));
-    const matchCategory = !category || p.productType === category;
+      product.name.toLowerCase().includes(search) ||
+      (product.description &&
+        product.description.toLowerCase().includes(search));
+
+    const matchCategory =
+      !category || product.productType === category;
+
     return matchSearch && matchCategory;
   });
 
-  if (sort === "price-asc") filtered.sort((a, b) => a.unitPrice - b.unitPrice);
-  else if (sort === "price-desc") filtered.sort((a, b) => b.unitPrice - a.unitPrice);
-  else if (sort === "name-asc") filtered.sort((a, b) => a.name.localeCompare(b.name));
+  if (sort === "price-asc") {
+    filtered.sort((a, b) => a.unitPrice - b.unitPrice);
+  } else if (sort === "price-desc") {
+    filtered.sort((a, b) => b.unitPrice - a.unitPrice);
+  } else if (sort === "name-asc") {
+    filtered.sort((a, b) => a.name.localeCompare(b.name));
+  }
 
   renderProducts(filtered);
 }
 
+
+// =============================================================
+// NAVIGATION
+// =============================================================
+
 function goToReview(productId, productName) {
   localStorage.setItem("selectedProductId", productId);
-  localStorage.setItem("selectedProductName", decodeURIComponent(productName));
+  localStorage.setItem(
+    "selectedProductName",
+    decodeURIComponent(productName)
+  );
+
   window.location.href = "/review/create";
 }
 
@@ -299,10 +618,15 @@ function logout() {
   window.location.href = "/auth/login";
 }
 
-function showError(msg) {
-  const el = document.getElementById("message");
-  el.textContent = msg;
-  el.className = "message error";
+
+// =============================================================
+// HELPER FUNCTIONS
+// =============================================================
+
+function showError(message) {
+  const element = document.getElementById("message");
+  element.textContent = message;
+  element.className = "message error";
 }
 
 function escapeHTML(value) {
