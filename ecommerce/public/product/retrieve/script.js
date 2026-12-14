@@ -177,6 +177,97 @@ async function loadProductReviews(productId) {
   }
 }
 
+async function loadComments(reviewId) {
+  const token = localStorage.getItem("token");
+  const container = document.getElementById(`comments-${reviewId}`);
+
+  if (!container) return;
+
+  try {
+    const response = await fetch(
+      `/api/comment/retrieve/${reviewId}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || "Failed to load comments.");
+    }
+
+    const comments = data.comments || [];
+
+    if (comments.length === 0) {
+      container.innerHTML = `
+        <div class="comments-section">
+          <h5>Comments (0)</h5>
+          <p>No comments yet. Be the first to comment!</p>
+        </div>`;
+      return;
+    }
+
+    // Build a comment hierarchy
+    const commentMap = {};
+
+    comments.forEach(comment => {
+      commentMap[comment.commentId] = {
+        ...comment,
+        replies: []
+      };
+    });
+
+    const rootComments = [];
+
+    comments.forEach(comment => {
+      if (comment.parentCommentId === null) {
+        rootComments.push(commentMap[comment.commentId]);
+      } else if (commentMap[comment.parentCommentId]) {
+        commentMap[comment.parentCommentId].replies.push(
+          commentMap[comment.commentId]
+        );
+      }
+    });
+
+    // Display comments recursively
+    function renderComment(comment) {
+      const date = comment.createdAt
+        ? new Date(comment.createdAt).toLocaleDateString()
+        : "N/A";
+
+      return `
+        <div class="comment-item">
+          <div class="comment-heading">
+            <strong>${escapeHTML(comment.username)}</strong>
+            <span>${date}</span>
+          </div>
+
+          <p>${escapeHTML(comment.commentText)}</p>
+
+          <div class="comment-replies">
+            ${comment.replies.map(reply => renderComment(reply)).join("")}
+          </div>
+        </div>`;
+    }
+
+    container.innerHTML = `
+      <div class="comments-section">
+        <h5>Comments (${comments.length})</h5>
+
+        <div class="comment-list">
+          ${rootComments.map(comment => renderComment(comment)).join("")}
+        </div>
+      </div>`;
+
+  } catch (error) {
+    container.innerHTML = `
+      <p>Unable to load comments: ${escapeHTML(error.message)}</p>`;
+  }
+}
+
 function filterProducts() {
   const search = document.getElementById("searchInput").value.toLowerCase();
   const category = document.getElementById("categoryFilter").value;
