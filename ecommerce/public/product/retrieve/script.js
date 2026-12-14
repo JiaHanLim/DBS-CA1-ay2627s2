@@ -68,11 +68,11 @@ function renderProducts(products) {
 
   if (products.length === 0) {
     grid.innerHTML = `
-            <div class="no-results">
-                <div class="no-results-icon">🔍</div>
-                <h3>No products found</h3>
-                <p>Try adjusting your search or filter.</p>
-            </div>`;
+      <div class="no-results">
+        <div class="no-results-icon">🔍</div>
+        <h3>No products found</h3>
+        <p>Try adjusting your search or filter.</p>
+      </div>`;
     return;
   }
 
@@ -90,56 +90,61 @@ function renderProducts(products) {
         : `${product.stockQuantity} in stock`;
 
     return `
-            <div class="product-card">
-                <div class="product-image-wrapper">
-                    <div class="product-image-placeholder">🍶</div>
-                    <span class="product-type-badge">
-                        ${escapeHTML(product.productType || "Bottle")}
-                    </span>
-                </div>
+      <div class="product-card">
+        <div class="product-image-wrapper">
+          <div class="product-image-placeholder">🍶</div>
+          <span class="product-type-badge">
+            ${escapeHTML(product.productType || "Bottle")}
+          </span>
+        </div>
 
-                <div class="product-body">
-                    <div class="product-name">
-                        ${escapeHTML(product.name)}
-                    </div>
+        <div class="product-body">
+          <div class="product-name">
+            ${escapeHTML(product.name)}
+          </div>
 
-                    <div class="product-description">
-                        ${escapeHTML(product.description || "No description available.")}
-                    </div>
+          <div class="product-description">
+            ${escapeHTML(product.description || "No description available.")}
+          </div>
 
-                    <div class="product-country">
-                        🌏 Made in ${escapeHTML(product.country || "N/A")}
-                    </div>
+          <div class="product-country">
+            🌏 Made in ${escapeHTML(product.country || "N/A")}
+          </div>
 
-                    <div class="product-meta">
-                        <span class="product-price">
-                            S$${parseFloat(product.unitPrice).toFixed(2)}
-                        </span>
+          <div class="product-meta">
+            <span class="product-price">
+              S$${parseFloat(product.unitPrice).toFixed(2)}
+            </span>
 
-                        <span class="product-stock ${stockClass}">
-                            ${stockLabel}
-                        </span>
-                    </div>
+            <span class="product-stock ${stockClass}">
+              ${stockLabel}
+            </span>
+          </div>
 
-                    <button
-                        type="button"
-                        class="btn-review"
-                        onclick="goToReview(${product.id}, '${encodeURIComponent(product.name)}')">
-                        ✍️ Write a Review
-                    </button>
+          <button
+            type="button"
+            class="btn-review"
+            onclick="goToReview(${product.id}, '${encodeURIComponent(product.name)}')">
+            ✍️ Write a Review
+          </button>
 
-                    <div class="product-reviews" id="reviews-${product.id}">
-                        <p>Loading reviews...</p>
-                    </div>
-                </div>
-            </div>`;
+          <button
+            type="button"
+            class="btn-review"
+            data-action="toggle-reviews"
+            data-product-id="${product.id}">
+            View Reviews ↓
+          </button>
+
+          <div
+            class="product-reviews"
+            id="reviews-${product.id}"
+            hidden>
+          </div>
+        </div>
+      </div>`;
   }).join("");
-
-  products.forEach(product => {
-    loadProductReviews(product.id);
-  });
 }
-
 
 // =============================================================
 // LOAD PRODUCT REVIEWS
@@ -192,22 +197,21 @@ async function loadProductReviews(productId) {
         : "N/A";
 
       return `
-                        <div class="review-item">
-                            <div class="review-heading">
-                                <strong>${escapeHTML(review.memberUsername)}</strong>
-                                <span>${date}</span>
-                            </div>
+      <div class="review-item">
+        <div class="review-heading">
+          <strong>${escapeHTML(review.memberUsername)}</strong>
+          <span>${date}</span>
+        </div>
 
-                            <div class="review-rating">
-                                ${stars} (${review.rating}/5)
-                            </div>
+        <div class="review-rating">
+          ${stars} (${review.rating}/5)
+        </div>
 
-                            <p>${escapeHTML(review.reviewText)}</p>
-
-                            <div id="comments-${review.id}">
-                                <p>Loading comments...</p>
-                            </div>
-                        </div>`;
+        <p>${escapeHTML(review.reviewText)}</p>
+        <div id="comments-${review.id}">
+          <p>Loading comments...</p>
+        </div>
+      </div>`;
     }).join("")}
             </div>`;
 
@@ -215,12 +219,13 @@ async function loadProductReviews(productId) {
       loadComments(review.id);
     });
 
+    container.dataset.loaded = "true";
+
   } catch (error) {
     container.innerHTML = `
             <p>Unable to load reviews: ${escapeHTML(error.message)}</p>`;
   }
 }
-
 
 // =============================================================
 // LOAD COMMENTS
@@ -401,14 +406,41 @@ function renderCommentForm(reviewId, parentCommentId = null) {
 // HANDLE REPLY BUTTON
 // =============================================================
 
-function handleCommentClick(event) {
+async function handleCommentClick(event) {
   const button = event.target.closest("[data-action]");
 
   if (!button) return;
 
   const action = button.dataset.action;
+
+  // Expand or collapse product reviews.
+  if (action === "toggle-reviews") {
+    const productId = Number(button.dataset.productId);
+    const container = document.getElementById(`reviews-${productId}`);
+
+    if (!container) return;
+
+    container.hidden = !container.hidden;
+
+    if (container.hidden) {
+      button.textContent = "View Reviews ↓";
+      return;
+    }
+
+    button.textContent = "Hide Reviews ↑";
+
+    // Only retrieve reviews the first time the section is opened.
+    if (container.dataset.loaded !== "true") {
+      container.innerHTML = "<p>Loading reviews...</p>";
+      await loadProductReviews(productId);
+    }
+
+    return;
+  }
+
   const commentId = Number(button.dataset.commentId);
 
+  // Handle replies.
   if (action === "reply") {
     const container = document.getElementById(`reply-form-${commentId}`);
 
@@ -425,6 +457,7 @@ function handleCommentClick(event) {
     }
   }
 
+  // Handle comment deletion.
   if (action === "delete") {
     const reviewContainer = button.closest("[id^='comments-']");
     const reviewId = Number(reviewContainer.id.replace("comments-", ""));
@@ -432,7 +465,6 @@ function handleCommentClick(event) {
     deleteComment(commentId, reviewId);
   }
 }
-
 
 // =============================================================
 // HANDLE COMMENT FORM SUBMISSION
